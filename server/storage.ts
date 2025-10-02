@@ -199,4 +199,14 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Use Firebase storage in production, MemStorage for development
+import { FirebaseStorage } from "./firebase-storage";
+
+const useFirebase = process.env.USE_FIREBASE === 'true' || process.env.NODE_ENV === 'production';
+
+export const storage = useFirebase ? new FirebaseStorage() : new MemStorage();
+
+// Initialize default users if using Firebase
+if (useFirebase) {
+  (storage as FirebaseStorage).initializeDefaultUsers().catch(console.error);
+}
