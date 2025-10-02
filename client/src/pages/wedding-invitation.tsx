@@ -17,20 +17,17 @@ import { useToast } from "@/hooks/use-toast";
 import { StickyHeader } from "@/components/sticky-header";
 import { Carousel } from "@/components/carousel";
 import { insertRsvpSchema } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 // Import couple images
-import image1 from "@assets/114A9081_1759400814123.jpg";
-import image2 from "@assets/PDP_3447_1759400814135.jpg";
-import image3 from "@assets/PDP_3518_1759400814136.jpg";
-import image4 from "@assets/MANS8091_1759406546465.jpg";
-import image5 from "@assets/MANS8244_1759406546468.jpg";
-import image6 from "@assets/MANS8288_1759406546468.jpg";
-import image7 from "@assets/MANS8453_1759406546469.jpg";
-import image8 from "@assets/MANS8461_1759406546514.jpg";
-import image9 from "@assets/MANS8465_1759406546515.jpg";
-import image10 from "@assets/MANS8474_1759406546515.jpg";
-import image11 from "@assets/MANS8479_1759406546516.jpg";
+import image1 from "@assets/114A9081_1759413796287.jpg";
+import image2 from "@assets/MANS8091_1759413796455.jpg";
+import image3 from "@assets/MANS8288_1759413796457.jpg";
+import image4 from "@assets/MANS8453_1759413796458.jpg";
+import image5 from "@assets/MANS8474_1759413796459.jpg";
+import image6 from "@assets/MANS8479_1759413796460.jpg";
+import image7 from "@assets/PDP_3447_1759413796461.jpg";
+import image8 from "@assets/PDP_3518_1759413796462.jpg";
 
 interface InvitationData {
   invitee: {
@@ -80,6 +77,25 @@ export default function WeddingInvitation() {
     enabled: !!encryptedId && !isPublic,
   });
 
+  // Check if RSVP already exists for this invitee
+  const { data: rsvpCheckData } = useQuery<{ exists: boolean }>({
+    queryKey: ['/api/rsvp/check', invitationData?.inviteeId],
+    queryFn: async () => {
+      if (!invitationData?.inviteeId) throw new Error('No invitee ID');
+      const response = await fetch(`/api/rsvp/check/${invitationData.inviteeId}`);
+      if (!response.ok) throw new Error('Failed to check RSVP');
+      return response.json();
+    },
+    enabled: !!invitationData?.inviteeId && !isPublic,
+  });
+
+  // If RSVP exists, mark as submitted
+  useEffect(() => {
+    if (rsvpCheckData?.exists) {
+      setRsvpSubmitted(true);
+    }
+  }, [rsvpCheckData]);
+
   const rsvpFormSchema = insertRsvpSchema.omit({ inviteeId: true, phone: true, email: true });
 
   const form = useForm<RsvpFormData>({
@@ -103,6 +119,10 @@ export default function WeddingInvitation() {
     },
     onSuccess: () => {
       setRsvpSubmitted(true);
+      // Invalidate RSVP check query to ensure persistence on reload
+      if (invitationData?.inviteeId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/rsvp/check', invitationData.inviteeId] });
+      }
       toast({
         title: "RSVP Submitted Successfully",
         description: "Thank you for confirming your attendance!",
@@ -130,17 +150,14 @@ export default function WeddingInvitation() {
 
   // Gallery images
   const galleryImages = [
-    { src: image1, alt: "Couple in outdoor setting" },
-    { src: image2, alt: "Couple in traditional attire under banyan tree" },
-    { src: image3, alt: "Couple in traditional attire on tree-lined path" },
-    { src: image4, alt: "Couple walking hand in hand in green landscape" },
-    { src: image5, alt: "Couple sitting together by the paddy field" },
-    { src: image6, alt: "Couple walking in lush green hills" },
-    { src: image7, alt: "Couple with vintage car" },
-    { src: image8, alt: "Couple leaning on vintage car" },
-    { src: image9, alt: "Couple posing by vintage car door" },
-    { src: image10, alt: "Couple sitting on vintage car" },
-    { src: image11, alt: "Couple standing near vintage car" },
+    { src: image1, alt: "Couple in traditional Indian attire in outdoor setting" },
+    { src: image2, alt: "Couple walking hand in hand in green landscape" },
+    { src: image3, alt: "Couple walking in lush green hills" },
+    { src: image4, alt: "Couple with vintage car" },
+    { src: image5, alt: "Couple sitting on vintage car" },
+    { src: image6, alt: "Couple standing near vintage car" },
+    { src: image7, alt: "Couple in traditional attire under banyan tree" },
+    { src: image8, alt: "Couple in traditional attire on tree-lined path" },
   ];
 
   // Public invitation data (no personalization, no RSVP)
@@ -154,14 +171,14 @@ export default function WeddingInvitation() {
       groomName: "Vaibhav Arekar",
       groomFather: "Rajesh Arekar",
       brideName: "Dr. Swapnali Dhanmeher",
-      brideMother: "Vaishali Dhanmeher",
-      haldiDate: "November 14, 2025",
-      haldiTime: "6:00 PM",
-      weddingDate: "November 15, 2025",
-      weddingTime: "10:00 AM",
-      groomHaldiAddress: "Groom's Residence, Address",
-      brideHaldiAddress: "Bride's Residence, Address",
-      weddingVenue: "Wedding Venue, Complete Address",
+      brideMother: "Jyoti Nitin Dhanmeher",
+      haldiDate: "14th Nov 2025",
+      haldiTime: "9AM to 10PM",
+      weddingDate: "15th Nov 2025",
+      weddingTime: "12:11PM",
+      groomHaldiAddress: "466, Arunoday Bungalow, Poha Factory, Dahanu Fort",
+      brideHaldiAddress: "D 11/4, Adani Colony, DTPS Nagar, Dahanu",
+      weddingVenue: "TTC Hall, Adani Power Station, Dahanu",
     },
     inviteeId: "",
   };
@@ -199,7 +216,7 @@ export default function WeddingInvitation() {
 
   return (
     <div className="min-h-screen bg-background">
-      <StickyHeader coupleInitials="V & S" />
+      <StickyHeader coupleInitials="V & S" showRsvp={invitee.allowStay} />
 
       {/* Hero Section */}
       <div id="hero" className="relative h-screen">

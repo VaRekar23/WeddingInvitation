@@ -245,6 +245,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check RSVP status by inviteeId (public endpoint)
+  app.get('/api/rsvp/check/:inviteeId', async (req, res) => {
+    try {
+      const inviteeId = req.params.inviteeId;
+      const rsvp = await storage.getRsvpByInviteeId(inviteeId);
+      
+      if (!rsvp) {
+        return res.json({ exists: false });
+      }
+      
+      res.json({ exists: true, rsvp });
+    } catch (error) {
+      console.error('Check RSVP error:', error);
+      res.status(500).json({ error: 'Failed to check RSVP' });
+    }
+  });
+
   // Submit RSVP
   app.post('/api/rsvp', async (req, res) => {
     try {

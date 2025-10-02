@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 
 interface StickyHeaderProps {
   coupleInitials: string;
+  showRsvp?: boolean;
 }
 
-export function StickyHeader({ coupleInitials }: StickyHeaderProps) {
+export function StickyHeader({ coupleInitials, showRsvp = true }: StickyHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -48,13 +49,6 @@ export function StickyHeader({ coupleInitials }: StickyHeaderProps) {
             Home
           </button>
           <button 
-            onClick={() => scrollToSection("story")}
-            className="hover:text-secondary transition"
-            data-testid="nav-story"
-          >
-            Our Story
-          </button>
-          <button 
             onClick={() => scrollToSection("events")}
             className="hover:text-secondary transition"
             data-testid="nav-events"
@@ -68,13 +62,15 @@ export function StickyHeader({ coupleInitials }: StickyHeaderProps) {
           >
             Gallery
           </button>
-          <button 
-            onClick={() => scrollToSection("rsvp")}
-            className="hover:text-secondary transition"
-            data-testid="nav-rsvp"
-          >
-            RSVP
-          </button>
+          {showRsvp && (
+            <button 
+              onClick={() => scrollToSection("rsvp")}
+              className="hover:text-secondary transition"
+              data-testid="nav-rsvp"
+            >
+              RSVP
+            </button>
+          )}
         </div>
         
         <Button variant="ghost" size="icon" className="md:hidden" data-testid="mobile-menu">
