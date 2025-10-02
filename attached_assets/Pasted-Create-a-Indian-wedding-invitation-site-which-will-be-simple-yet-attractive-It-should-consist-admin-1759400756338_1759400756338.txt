@@ -1,0 +1,26 @@
+Create a Indian wedding invitation site which will be simple yet attractive. It should consist admin and wedding page. Below are details of page,
+Groom name: Vaibhav Arekar
+Son of: Sangeeta Kantaram Arekar
+Bride name: Dr. Swapnali Dhanmeher
+Daughter of: Jyoti Nitin Dhanmeher
+Haldi date: 14th Nov 2025 from 9AM to 10PM
+Wedding date: 15th Nov 2025 at 12:11PM
+Haldi Address of Groom: 466, Arunoday Bungalow, Poha Factory, Dahanu Fort
+Haldi Address of Bride: D 11/4, Adani Colony, DTPS Nagar, Dahanu
+Wedding Hall Address: TTC Hall, Adani Power Station, Dahanu
+
+Admin page:
+Only groom and bride should have access to this.
+For each of them, it should have a form where they can add invitees name and should they be asked regarding stay option or not, lets consider this as allowStay variable for future reference.
+Below this will be a table or list of invitees which they have added with their unique wedding invitation link.
+For example, if groom want to invite Sagar, then he will add his name in form and it will create a unique URL for him which when open will show something like hey Sagar you are invited for our wedding and as groom has invited him so Groom's name will be first shown and then brides name and haldi address of groom will be showed. Same for brides invitees her name will be shown first and her haldi address.
+Groom should see his list and bride should see her list.
+List will also include if whether they have asked attendees for stay option or not and if they have asked and attendees have provided details it should be displayed like how many days stay and how many people will be coming with attendees.
+Wedding invitation page:
+URL should contain invitees name, allowStay and from which side they are invited like groom or bride in encrypted format, and on page load that encrypted string should be decrypted and should show details accordingly.
+PDP_3518.jpg use this image as first image with save the date and our wedding date in cursue format and when we scroll it should be converted to title bar.
+Use other images for display purpose
+If encrypted string contains invited from groom then only his details should be displayed and if from bride then her details.
+If allowStay is set true then they should get a button to book their presence which will open new page and there it will ask all details like from 14,15,16 November which dates they need stay option, who all will be with them. 14 November should be checkin and 16 November should be checkout max.
+
+For backend can we use Firebase or Google Cloud console?
