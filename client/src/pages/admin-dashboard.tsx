@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
-import { Plus, LogOut, Users, CheckCircle, Clock, Hotel, Copy, Edit, Trash2, Filter, Search } from "lucide-react";
+import { Plus, LogOut, Users, CheckCircle, Clock, Hotel, Copy, Edit, Trash2, Filter, Search, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -201,6 +201,44 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* General Public URL */}
+        <Card className="mb-8">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
+                  <Link2 className="w-5 h-5 text-primary" />
+                  General Public URL
+                </h3>
+                <p className="text-sm text-muted-foreground mb-3">
+                  Share this link with guests whose names you don't have. This link shows the wedding details without personalization or RSVP options.
+                </p>
+                <div className="flex items-center gap-3 bg-accent/30 p-3 rounded-md">
+                  <code className="text-sm flex-1 break-all">
+                    {typeof window !== 'undefined' ? window.location.origin : ''}/invite/public
+                  </code>
+                  <Button 
+                    size="sm" 
+                    onClick={() => {
+                      if (typeof window !== 'undefined') {
+                        navigator.clipboard.writeText(`${window.location.origin}/invite/public`);
+                        toast({
+                          title: "Public URL copied",
+                          description: "Share this link with the general public",
+                        });
+                      }
+                    }}
+                    data-testid="copy-public-url"
+                  >
+                    <Copy className="w-4 h-4 mr-1" />
+                    Copy
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Invitees Table */}
         <Card className="shadow-xl">

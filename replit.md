@@ -68,6 +68,10 @@ Preferred communication style: Simple, everyday language.
 
 **Authentication Method**: Session-based authentication using username/password credentials
 
+**Admin Credentials**:
+- Groom: username "groom", password "groom123"
+- Bride: username "bride", password "bride123"
+
 **User Roles**: Two predefined admin roles (groom and bride) with separate invitation lists
 
 **Password Security**: Bcrypt hashing with salt rounds for secure password storage

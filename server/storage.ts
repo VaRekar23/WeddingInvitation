@@ -46,7 +46,7 @@ export class MemStorage implements IStorage {
     
     const groom: User = {
       id: randomUUID(),
-      username: "groom_admin",
+      username: "groom",
       password: groomPassword,
       role: "groom",
       name: "Vaibhav Arekar"
@@ -54,7 +54,7 @@ export class MemStorage implements IStorage {
     
     const bride: User = {
       id: randomUUID(),
-      username: "bride_admin", 
+      username: "bride", 
       password: bridePassword,
       role: "bride",
       name: "Dr. Swapnali Dhanmeher"

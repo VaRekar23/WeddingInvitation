@@ -23,6 +23,14 @@ import { apiRequest } from "@/lib/queryClient";
 import image1 from "@assets/114A9081_1759400814123.jpg";
 import image2 from "@assets/PDP_3447_1759400814135.jpg";
 import image3 from "@assets/PDP_3518_1759400814136.jpg";
+import image4 from "@assets/MANS8091_1759406546465.jpg";
+import image5 from "@assets/MANS8244_1759406546468.jpg";
+import image6 from "@assets/MANS8288_1759406546468.jpg";
+import image7 from "@assets/MANS8453_1759406546469.jpg";
+import image8 from "@assets/MANS8461_1759406546514.jpg";
+import image9 from "@assets/MANS8465_1759406546515.jpg";
+import image10 from "@assets/MANS8474_1759406546515.jpg";
+import image11 from "@assets/MANS8479_1759406546516.jpg";
 
 interface InvitationData {
   invitee: {
@@ -49,42 +57,36 @@ interface InvitationData {
 type RsvpFormData = {
   attending: boolean;
   guestCount: number;
-  phone: string;
-  email?: string;
   message?: string;
   needsStay: boolean;
   stayDetails?: {
     checkIn: string;
     checkOut: string;
-    roomType: string;
-    specialRequirements?: string;
   };
 };
 
 export default function WeddingInvitation() {
   const [location] = useLocation();
   const [showStayDetails, setShowStayDetails] = useState(false);
+  const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
   const { toast } = useToast();
 
   // Extract encrypted ID from URL
   const encryptedId = location.split("/invite/")[1];
+  const isPublic = encryptedId === "public";
 
   const { data: invitationData, isLoading } = useQuery<InvitationData>({
     queryKey: ["/api/invitation", encryptedId],
-    enabled: !!encryptedId,
+    enabled: !!encryptedId && !isPublic,
   });
 
-  const rsvpFormSchema = insertRsvpSchema.omit({ inviteeId: true }).extend({
-    phone: z.string().min(1, "Phone number is required"),
-  });
+  const rsvpFormSchema = insertRsvpSchema.omit({ inviteeId: true, phone: true, email: true });
 
   const form = useForm<RsvpFormData>({
     resolver: zodResolver(rsvpFormSchema),
     defaultValues: {
       attending: true,
       guestCount: 1,
-      phone: "",
-      email: "",
       message: "",
       needsStay: false,
     },
@@ -100,6 +102,7 @@ export default function WeddingInvitation() {
       return response.json();
     },
     onSuccess: () => {
+      setRsvpSubmitted(true);
       toast({
         title: "RSVP Submitted Successfully",
         description: "Thank you for confirming your attendance!",
@@ -130,7 +133,38 @@ export default function WeddingInvitation() {
     { src: image1, alt: "Couple in outdoor setting" },
     { src: image2, alt: "Couple in traditional attire under banyan tree" },
     { src: image3, alt: "Couple in traditional attire on tree-lined path" },
+    { src: image4, alt: "Couple walking hand in hand in green landscape" },
+    { src: image5, alt: "Couple sitting together by the paddy field" },
+    { src: image6, alt: "Couple walking in lush green hills" },
+    { src: image7, alt: "Couple with vintage car" },
+    { src: image8, alt: "Couple leaning on vintage car" },
+    { src: image9, alt: "Couple posing by vintage car door" },
+    { src: image10, alt: "Couple sitting on vintage car" },
+    { src: image11, alt: "Couple standing near vintage car" },
   ];
+
+  // Public invitation data (no personalization, no RSVP)
+  const publicWeddingData: InvitationData = {
+    invitee: {
+      name: "Guest",
+      allowStay: false,
+      invitedBy: "groom",
+    },
+    weddingData: {
+      groomName: "Vaibhav Arekar",
+      groomFather: "Rajesh Arekar",
+      brideName: "Dr. Swapnali Dhanmeher",
+      brideMother: "Vaishali Dhanmeher",
+      haldiDate: "November 14, 2025",
+      haldiTime: "6:00 PM",
+      weddingDate: "November 15, 2025",
+      weddingTime: "10:00 AM",
+      groomHaldiAddress: "Groom's Residence, Address",
+      brideHaldiAddress: "Bride's Residence, Address",
+      weddingVenue: "Wedding Venue, Complete Address",
+    },
+    inviteeId: "",
+  };
 
   if (isLoading) {
     return (
@@ -143,7 +177,7 @@ export default function WeddingInvitation() {
     );
   }
 
-  if (!invitationData) {
+  if (!invitationData && !isPublic) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Card>
@@ -156,11 +190,11 @@ export default function WeddingInvitation() {
     );
   }
 
-  const { invitee, weddingData } = invitationData;
+  const { invitee, weddingData } = isPublic ? publicWeddingData : invitationData!;
   
-  // Determine names order based on inviter
-  const primaryName = invitee.invitedBy === "bride" ? weddingData.brideName : weddingData.groomName;
-  const secondaryName = invitee.invitedBy === "bride" ? weddingData.groomName : weddingData.brideName;
+  // Determine names order based on inviter (using only first names)
+  const primaryName = invitee.invitedBy === "bride" ? "Dr. Swapnali" : "Vaibhav";
+  const secondaryName = invitee.invitedBy === "bride" ? "Vaibhav" : "Dr. Swapnali";
   const haldiAddress = invitee.invitedBy === "groom" ? weddingData.groomHaldiAddress : weddingData.brideHaldiAddress;
 
   return (
@@ -185,13 +219,15 @@ export default function WeddingInvitation() {
               {secondaryName}
             </h1>
             
-            {/* Personalized greeting */}
-            <div className="bg-white/10 backdrop-blur-md rounded-lg px-8 py-4 inline-block mb-8">
-              <p className="text-xl md:text-2xl font-script">
-                Dear <span className="text-secondary font-bold">{invitee.name}</span>,
-              </p>
-              <p className="text-base mt-2">We would be honored by your presence</p>
-            </div>
+            {/* Personalized greeting - hide for public visitors */}
+            {!isPublic && (<>
+              <div className="bg-white/10 backdrop-blur-md rounded-lg px-8 py-4 inline-block mb-8">
+                <p className="text-xl md:text-2xl font-script">
+                  Dear <span className="text-secondary font-bold">{invitee.name}</span>,
+                </p>
+                <p className="text-base mt-2">We would be honored by your presence</p>
+              </div>
+            </>)}
             
             <div className="flex items-center justify-center mb-8">
               <div className="h-px w-24 bg-white/50"></div>
@@ -207,35 +243,9 @@ export default function WeddingInvitation() {
         
         {/* Scroll indicator */}
         <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
-          <button onClick={() => scrollToSection("story")} data-testid="scroll-indicator">
+          <button onClick={() => scrollToSection("events")} data-testid="scroll-indicator">
             <ChevronDown className="w-8 h-8" />
           </button>
-        </div>
-      </div>
-
-      {/* Our Story Section */}
-      <div id="story" className="py-20 px-4 bg-gradient-to-b from-background to-accent/30">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="mb-6">
-            <Heart className="w-12 h-12 text-secondary mx-auto" />
-          </div>
-          <h2 className="font-serif text-4xl md:text-5xl font-bold text-primary mb-6">Our Love Story</h2>
-          <div className="flex items-center justify-center mb-8">
-            <div className="h-px w-16 bg-secondary"></div>
-            <span className="text-secondary text-2xl mx-4">∞</span>
-            <div className="h-px w-16 bg-secondary"></div>
-          </div>
-          
-          <div className="prose prose-lg max-w-3xl mx-auto text-foreground">
-            <p className="text-lg leading-relaxed mb-6">
-              Our journey began in the most unexpected way, when two hearts found each other amidst the chaos of everyday life. 
-              What started as a friendship blossomed into a love story that we're excited to celebrate with all of you.
-            </p>
-            <p className="text-lg leading-relaxed">
-              Through countless memories, shared dreams, and unwavering support, we've built a foundation of love and trust. 
-              Now, we're ready to embark on this beautiful journey of marriage, and we couldn't imagine celebrating without you by our side.
-            </p>
-          </div>
         </div>
       </div>
 
@@ -243,7 +253,7 @@ export default function WeddingInvitation() {
       <div id="events" className="py-20 px-4 bg-card">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="font-serif text-4xl md:text-5xl font-bold text-primary mb-4">Wedding Events</h2>
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-primary mb-4">Our Events</h2>
             <div className="flex items-center justify-center">
               <div className="h-px w-16 bg-secondary"></div>
               <span className="text-secondary text-2xl mx-4">🕉</span>
@@ -251,7 +261,7 @@ export default function WeddingInvitation() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="flex flex-wrap justify-center gap-8">
             {/* Haldi Ceremony */}
             <Card className="bg-gradient-to-br from-secondary/10 to-secondary/5 border-2 border-secondary/20 shadow-lg hover:shadow-xl transition">
               <CardContent className="p-8">
@@ -326,7 +336,8 @@ export default function WeddingInvitation() {
         </div>
       </div>
 
-      {/* RSVP Section */}
+      {/* RSVP Section - only show if allowStay is true */}
+      {invitee.allowStay && (
       <div id="rsvp" className="py-20 px-4 bg-card">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-12">
@@ -339,6 +350,22 @@ export default function WeddingInvitation() {
             <p className="text-lg text-muted-foreground">Please confirm your attendance by November 1, 2025</p>
           </div>
 
+          {rsvpSubmitted ? (
+            <Card className="shadow-xl">
+              <CardContent className="p-12 text-center">
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Heart className="w-10 h-10 text-primary" />
+                </div>
+                <h3 className="font-serif text-3xl font-bold text-primary mb-4">Thank You!</h3>
+                <p className="text-lg text-muted-foreground mb-2">
+                  Your RSVP has been successfully submitted.
+                </p>
+                <p className="text-muted-foreground">
+                  We look forward to celebrating with you on our special day!
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="bg-gradient-to-br from-accent/30 to-background rounded-xl p-8 md:p-10 shadow-xl border border-border space-y-8">
               {/* Guest Information */}
@@ -349,51 +376,13 @@ export default function WeddingInvitation() {
                 </h3>
                 
                 {/* Pre-filled guest name */}
-                <div className="mb-4">
+                <div>
                   <label className="block text-sm font-medium mb-2 text-foreground">Your Name</label>
                   <Input 
                     value={invitee.name}
                     disabled
                     className="bg-muted"
                     data-testid="guest-name"
-                  />
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone Number *</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="+91 98765 43210"
-                            {...field}
-                            data-testid="input-phone"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email Address</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="email" 
-                            placeholder="your@email.com"
-                            {...field}
-                            data-testid="input-email"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
                   />
                 </div>
               </div>
@@ -542,48 +531,6 @@ export default function WeddingInvitation() {
                           )}
                         />
                       </div>
-
-                      <FormField
-                        control={form.control}
-                        name="stayDetails.roomType"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Room Type</FormLabel>
-                            <Select onValueChange={field.onChange}>
-                              <FormControl>
-                                <SelectTrigger data-testid="select-room-type">
-                                  <SelectValue placeholder="Select room type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="single">Single Room</SelectItem>
-                                <SelectItem value="double">Double Room</SelectItem>
-                                <SelectItem value="family">Family Room</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="stayDetails.specialRequirements"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Special Requirements</FormLabel>
-                            <FormControl>
-                              <Textarea 
-                                rows={2}
-                                placeholder="Any dietary restrictions, accessibility needs, etc."
-                                {...field}
-                                data-testid="textarea-special-requirements"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                     </div>
                   )}
                 </div>
@@ -630,8 +577,10 @@ export default function WeddingInvitation() {
               </p>
             </form>
           </Form>
+          )}
         </div>
       </div>
+      )}
 
       {/* Footer */}
       <footer className="bg-primary text-primary-foreground py-12 px-4">

@@ -19,8 +19,6 @@ import { createInvitationUrl } from "@/lib/crypto";
 
 type FormData = {
   name: string;
-  email?: string;
-  phone?: string;
   relationship?: string;
   allowStay: boolean;
   allowPlusOne: boolean;
@@ -40,8 +38,6 @@ export default function AddInvitee() {
     resolver: zodResolver(inviteeFormSchema),
     defaultValues: {
       name: "",
-      email: "",
-      phone: "",
       relationship: "",
       allowStay: false,
       allowPlusOne: false,
@@ -124,45 +120,6 @@ export default function AddInvitee() {
                               placeholder="Enter full name" 
                               {...field} 
                               data-testid="input-name"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email Address</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="email" 
-                              placeholder="email@example.com" 
-                              {...field}
-                              data-testid="input-email"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  
-                  <div className="grid md:grid-cols-2 gap-4 mt-4">
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Phone Number</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="tel" 
-                              placeholder="+91 98765 43210" 
-                              {...field}
-                              data-testid="input-phone"
                             />
                           </FormControl>
                           <FormMessage />
