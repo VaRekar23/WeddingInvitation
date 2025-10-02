@@ -221,7 +221,7 @@ export default function WeddingInvitation() {
       {/* Hero Section */}
       <div id="hero" className="relative h-screen">
         <img 
-          src={image3}
+          src={image8}
           alt="Couple in traditional Indian attire" 
           className="absolute inset-0 w-full h-full object-cover"
         />
